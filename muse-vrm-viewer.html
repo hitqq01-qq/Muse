@@ -63,6 +63,14 @@ loader.load(MODEL_URL, gltf => {
   vrm = gltf.userData.vrm;
   VRMUtils.removeUnnecessaryVertices(gltf.scene);
   scene.add(vrm.scene);
+  // 依模型實際大小自動取景，確保全身入鏡、不被按鈕列遮住
+  const box = new THREE.Box3().setFromObject(vrm.scene);
+  const center = box.getCenter(new THREE.Vector3());
+  const size = box.getSize(new THREE.Vector3());
+  const fitH = size.y / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
+  const fitW = size.x / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect);
+  camera.position.set(center.x, center.y, center.z + Math.max(fitH, fitW) * 1.35);
+  camera.lookAt(center.x, center.y - size.y * 0.06, center.z);
 }, undefined, err => console.error(err));
 
 document.getElementById('happy').onclick = () => happyUntil = performance.now() + 2500;
